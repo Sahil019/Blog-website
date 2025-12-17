@@ -35,7 +35,7 @@ export default function PostPreview() {
     const fetchPost = async () => {
       try {
         const res = await fetch(
-          `http://localhost:5000/api/public/posts/${slug}`
+          `https://blogger-backend-o2v3.onrender.com/api/public/posts/${slug}`
         );
 
         if (!res.ok) throw new Error("Post not found");
@@ -61,7 +61,7 @@ export default function PostPreview() {
       setCommentsError("");
       try {
         const res = await fetch(
-          `http://localhost:5000/api/posts/${post.id}/comments`
+          `https://blogger-backend-o2v3.onrender.com/api/posts/${post.id}/comments`
         );
         if (!res.ok) throw new Error("Failed to fetch comments");
         const data = await res.json();
@@ -82,7 +82,7 @@ export default function PostPreview() {
     if (!commentText.trim()) return;
 
     const res = await fetch(
-      `http://localhost:5000/api/posts/${post.id}/comments`,
+      `https://blogger-backend-o2v3.onrender.com/api/posts/${post.id}/comments`,
       {
         method: "POST",
         headers: {
@@ -105,7 +105,7 @@ export default function PostPreview() {
   };
 
   const saveEdit = async (id) => {
-    const res = await fetch(`http://localhost:5000/api/comments/${id}`, {
+    const res = await fetch(`https://blogger-backend-o2v3.onrender.com/api/comments/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -124,7 +124,7 @@ export default function PostPreview() {
   const deleteComment = async (id) => {
     if (!window.confirm("Delete this comment?")) return;
 
-    await fetch(`http://localhost:5000/api/comments/${id}`, {
+    await fetch(`https://blogger-backend-o2v3.onrender.com/api/comments/${id}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
