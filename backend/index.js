@@ -13,15 +13,13 @@ require("dotenv").config();
 const app = express();
 app.use(cors());
 app.use(express.json());
+const port =process.env.PORT || 4000;
 
 /* ======================= DATABASE ======================= */
 const pool = new Pool({
-  host: "localhost",
-  user: "postgres",
-  password: process.env.DB_PASSWORD,
-  database: "auth_db",
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
 });
+
 
 /* ======================= JWT MIDDLEWARE ======================= */
 const verifyToken = (req, res, next) => {
@@ -393,8 +391,6 @@ app.delete("/api/comments/:id", verifyToken, async (req, res) => {
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 /* ======================= SERVER ======================= */
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`✅ Backend running on port ${PORT}`);
+app.listen(5000, () => {
+  console.log("✅ Backend running at http://localhost:5000");
 });
