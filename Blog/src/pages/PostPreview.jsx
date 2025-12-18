@@ -178,7 +178,7 @@ export default function PostPreview() {
         {/* IMAGE */}
         {post.image_url && (
           <img
-            src={post.image_url}
+            src={`http://localhost:5000${post.image_url}`}
             alt={post.title}
             className="preview-image"
           />
