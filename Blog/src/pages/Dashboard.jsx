@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "./dashboard.css";
+import "./Dashboard.css";
 import { Search } from "lucide-react";
 import { getPosts, deletePost } from "../service/posts";
 
@@ -8,7 +8,7 @@ import { getPosts, deletePost } from "../service/posts";
 const resolveImageUrl = (url) => {
   if (!url) return null;
   if (url.startsWith("http")) return url;
-  return `http://localhost:5000${url}`;
+  return `https://blogger-backend-o2v3.onrender.com${url}`;
 };
 
 export default function DashboardPage() {
@@ -46,7 +46,7 @@ export default function DashboardPage() {
       setPublishedCount(safePosts.filter((p) => p.published).length);
 
       // GLOBAL POSTS
-      const res = await fetch("http://localhost:5000/api/public/posts");
+      const res = await fetch("https://blogger-backend-o2v3.onrender.com/api/public/posts");
       const global = await res.json();
       const safeGlobal = Array.isArray(global) ? global : [];
 

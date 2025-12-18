@@ -6,7 +6,7 @@ import "./Home.css";
 const resolveImageUrl = (url) => {
   if (!url) return null;
   if (url.startsWith("http")) return url;
-  return `http://localhost:5000${url}`;
+  return `https://blogger-backend-o2v3.onrender.com${url}`;
 };
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/public/posts")
+    fetch("https://blogger-backend-o2v3.onrender.com/api/public/posts")
       .then((res) => res.json())
       .then(setPosts)
       .catch(console.error);
