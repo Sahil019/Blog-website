@@ -13,15 +13,13 @@ require("dotenv").config();
 const app = express();
 app.use(cors());
 app.use(express.json());
+const port =process.env.PORT || 4000;
 
 /* ======================= DATABASE ======================= */
 const pool = new Pool({
-  host: "localhost",
-  user: "postgres",
-  password: process.env.DB_PASSWORD,
-  database: "auth_db",
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
 });
+
 
 /* ======================= JWT MIDDLEWARE ======================= */
 const verifyToken = (req, res, next) => {
@@ -266,7 +264,6 @@ app.post("/api/ai/generate", verifyToken, async (req, res) => {
       return res.status(400).json({ error: "Content is required" });
     }
 
-    // ✅ WORKING MODEL
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
     });
@@ -277,31 +274,45 @@ You are a professional blog editor.
 From the content below:
 1. Generate a catchy blog title
 2. Generate exactly 5 SEO tags
-3. Generate a short blog outline
+3. Generate improved blog content
 
 Content:
 ${content}
 
-Respond ONLY in valid JSON:
+Respond ONLY in valid JSON like this (no markdown, no explanation):
 {
-  "title": "",
-  "intro": "",
-  "tags": [],
-  "outline": ""
-
+  "title": "string",
+  "tags": ["tag1","tag2","tag3","tag4","tag5"],
+  "content": "string"
 }
 `;
 
     const result = await model.generateContent(prompt);
     const text = result.response.text();
 
-    const cleaned = text.replace(/```json|```/g, "").trim();
-    const data = JSON.parse(cleaned);
+    // 🔍 LOG RAW RESPONSE (IMPORTANT FOR DEBUG)
+    console.log("🧠 GEMINI RAW:", text);
+
+    // 🛡️ SAFE JSON PARSING
+    let data;
+    try {
+      const cleaned = text.replace(/```json|```/g, "").trim();
+      data = JSON.parse(cleaned);
+    } catch (parseErr) {
+      console.error("❌ JSON PARSE FAILED:", parseErr);
+      return res.status(200).json({
+        fallback: true,
+        raw: text,
+      });
+    }
 
     res.json(data);
   } catch (err) {
-    console.error("AI ERROR:", err);
-    res.status(500).json({ error: "AI generation failed" });
+    console.error("❌ AI ERROR:", err);
+    res.status(500).json({
+      error: "AI generation failed",
+      details: err.message,
+    });
   }
 });
 
