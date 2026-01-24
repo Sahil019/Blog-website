@@ -136,7 +136,7 @@ DB_PASSWORD=your_pg_password
 
 ### Frontend
 ```bash
-cd frontend
+cd Blog
 npm install
 npm run dev
 ```
