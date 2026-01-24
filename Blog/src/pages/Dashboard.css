@@ -188,6 +188,7 @@
   position: relative;
   overflow: hidden;
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.18);
+  background-color: #4f46e5; /* Fallback background if image fails */
 }
 
 .editorial-overlay {
@@ -204,6 +205,7 @@
   flex-direction: column;
   justify-content: center;
   color: white;
+  z-index: 1;
 }
 
 .editorial-badge {

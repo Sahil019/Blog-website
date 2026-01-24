@@ -4,6 +4,13 @@ import { getPosts, updatePost, uploadImage } from "../service/posts";
 import { generateAIContent } from "../service/ai";
 import "./CreatePost.css";
 
+/* ================= IMAGE URL HELPER ================= */
+const resolveImageUrl = (url) => {
+  if (!url) return null;
+  if (url.startsWith("http")) return url;
+  return `http://localhost:4000${url}`;
+};
+
 export default function EditPostPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -14,6 +21,7 @@ export default function EditPostPage() {
   const [published, setPublished] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [newImage, setNewImage] = useState(null);
+  const [pastedImageUrl, setPastedImageUrl] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -77,8 +85,25 @@ export default function EditPostPage() {
     }
   };
 
-  /* ================= SUBMIT ================= */
+  /* ================= PASTE IMAGE ================= */
+  const handlePaste = async (e) => {
+    const items = e.clipboardData.items;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        e.preventDefault();
+        const file = items[i].getAsFile();
+        try {
+          const data = await uploadImage(file);
+          setPastedImageUrl(data.imageUrl); // ✅ Set pasted image URL
+        } catch (err) {
+          alert("Failed to upload pasted image");
+        }
+        break;
+      }
+    }
+  };
 
+  /* ================= SUBMIT ================= */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -86,15 +111,18 @@ export default function EditPostPage() {
     try {
       let finalImageUrl = imageUrl;
 
-      if (newImage) {
-        finalImageUrl = await uploadImage(newImage);
+      if (pastedImageUrl) {
+        finalImageUrl = pastedImageUrl;
+      } else if (newImage) {
+        const data = await uploadImage(newImage);
+        finalImageUrl = data.imageUrl; // ✅ Fix
       }
 
       await updatePost(id, {
         title,
         content,
         published,
-        tags: tags.split(",").map((t) => t.trim()),
+        tags: tags.split(",").map((t) => t.trim()).filter(t => t),
         image_url: finalImageUrl,
       });
 
@@ -138,7 +166,7 @@ export default function EditPostPage() {
         {/* IMAGE PREVIEW */}
 
         {imageUrl && (
-          <img src={imageUrl} alt="Current" className="image-preview" />
+          <img src={resolveImageUrl(imageUrl)} alt="Current" className="image-preview" />
         )}
 
         <input
@@ -151,6 +179,7 @@ export default function EditPostPage() {
           className="markdown-input"
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          onPaste={handlePaste}
           required
         />
 

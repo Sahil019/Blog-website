@@ -36,19 +36,20 @@ export default function LoginPage() {
     e.preventDefault();
 
     const url = isSignUp
-      ? "http://localhost:5000/api/auth/register"
-      : "http://localhost:5000/api/auth/login";
+      ? "http://localhost:4000/api/auth/register"
+      : "http://localhost:4000/api/auth/login";
 
     const payload = isSignUp
       ? formData
       : { email: formData.email, password: formData.password };
 
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+  try {
+    console.log(`Request received: POST ${url}`);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
       const data = await res.json();
 

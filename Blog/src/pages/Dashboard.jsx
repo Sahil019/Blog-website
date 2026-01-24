@@ -8,7 +8,7 @@ import { getPosts, deletePost } from "../service/posts";
 const resolveImageUrl = (url) => {
   if (!url) return null;
   if (url.startsWith("http")) return url;
-  return `https://blogger-backend-o2v3.onrender.com${url}`;
+  return `http://localhost:4000${url}`;
 };
 
 export default function DashboardPage() {
@@ -46,7 +46,7 @@ export default function DashboardPage() {
       setPublishedCount(safePosts.filter((p) => p.published).length);
 
       // GLOBAL POSTS
-      const res = await fetch("https://blogger-backend-o2v3.onrender.com/api/public/posts");
+      const res = await fetch("http://localhost:4000/api/public/posts");
       const global = await res.json();
       const safeGlobal = Array.isArray(global) ? global : [];
 

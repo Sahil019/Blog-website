@@ -34,10 +34,7 @@ export default function PostPreview() {
 
     const fetchPost = async () => {
       try {
-        const res = await fetch(
-          `https://blogger-backend-o2v3.onrender.com/api/public/posts/${slug}`
-        );
-
+      const res = await fetch(`http://localhost:4000/api/public/posts/${slug}`); // ✅ Changed from 5000 to 4000
         if (!res.ok) throw new Error("Post not found");
 
         const data = await res.json();
@@ -61,8 +58,8 @@ export default function PostPreview() {
       setCommentsError("");
       try {
         const res = await fetch(
-          `https://blogger-backend-o2v3.onrender.com/api/posts/${post.id}/comments`
-        );
+  `http://localhost:4000/api/posts/${post.id}/comments`
+);
         if (!res.ok) throw new Error("Failed to fetch comments");
         const data = await res.json();
         setComments(data);
@@ -82,7 +79,7 @@ export default function PostPreview() {
     if (!commentText.trim()) return;
 
     const res = await fetch(
-      `https://blogger-backend-o2v3.onrender.com/api/posts/${post.id}/comments`,
+  `http://localhost:4000/api/posts/${post.id}/comments`,
       {
         method: "POST",
         headers: {
@@ -105,7 +102,9 @@ export default function PostPreview() {
   };
 
   const saveEdit = async (id) => {
-    const res = await fetch(`https://blogger-backend-o2v3.onrender.com/api/comments/${id}`, {
+    const res = await fetch(
+  `http://localhost:4000/api/comments/${id}`,
+ {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -124,7 +123,9 @@ export default function PostPreview() {
   const deleteComment = async (id) => {
     if (!window.confirm("Delete this comment?")) return;
 
-    await fetch(`https://blogger-backend-o2v3.onrender.com/api/comments/${id}`, {
+    await fetch(
+  `http://localhost:4000/api/comments/${id}`,
+ {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -178,7 +179,7 @@ export default function PostPreview() {
         {/* IMAGE */}
         {post.image_url && (
           <img
-            src={`http://localhost:5000${post.image_url}`}
+            src={`http://localhost:4000${post.image_url}`}
             alt={post.title}
             className="preview-image"
           />

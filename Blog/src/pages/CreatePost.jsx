@@ -13,6 +13,7 @@ export default function CreatePostPage() {
   const [content, setContent] = useState("");
   const [tags, setTags] = useState("");
   const [file, setFile] = useState(null);
+  const [imageUrl, setImageUrl] = useState("");
   const [published, setPublished] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -49,16 +50,36 @@ export default function CreatePostPage() {
     }
   };
 
+  /* ================= PASTE IMAGE ================= */
+  const handlePaste = async (e) => {
+    const items = e.clipboardData.items;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        e.preventDefault();
+        const file = items[i].getAsFile();
+        try {
+          const data = await uploadImage(file);
+          setImageUrl(data.imageUrl);
+        } catch (err) {
+          alert("Failed to upload pasted image");
+        }
+        break;
+      }
+    }
+  };
+
   /* ================= SUBMIT ================= */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      let imageUrl = null;
+      let finalImageUrl = imageUrl;
 
+      // ✅ Fix: Handle file upload correctly
       if (file) {
-        imageUrl = await uploadImage(file);
+        const data = await uploadImage(file);
+        finalImageUrl = data.imageUrl; // Now data is an object
       }
 
       const finalContent = `
@@ -70,10 +91,10 @@ ${content}
       await createPost({
         title,
         outline,
-        content,
-        tags: tags.split(",").map((t) => t.trim()),
+        content: finalContent, // ✅ Use finalContent
+        tags: tags.split(",").map((t) => t.trim()).filter(t => t), // ✅ Remove empty tags
         published,
-        image_url: imageUrl,
+        image_url: finalImageUrl,
       });
 
       navigate("/dashboard");
@@ -148,6 +169,7 @@ ${content}
           placeholder="Write your full blog content here..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
+          onPaste={handlePaste}
           required
         />
 

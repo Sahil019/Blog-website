@@ -11,7 +11,16 @@ require("dotenv").config();
 
 /* ======================= APP SETUP ======================= */
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5174", // Vite
+      "http://localhost:3000", // React (if needed)
+    ],
+    credentials: true,
+    allowedHeaders: ["Authorization", "Content-Type"],
+  })
+);
 app.use(express.json());
 const port =process.env.PORT || 4000;
 
@@ -216,6 +225,7 @@ app.delete("/api/posts/:id", verifyToken, async (req, res) => {
 // LIST — ONLY PUBLISHED POSTS (FIXES .slice ERROR)
 app.get("/api/public/posts", async (_, res) => {
   try {
+    console.log("Fetching public posts...");
     const result = await pool.query(`
       SELECT
         id,
@@ -229,10 +239,11 @@ app.get("/api/public/posts", async (_, res) => {
       WHERE published = true
       ORDER BY created_at DESC
     `);
-
+    console.log("Fetched public posts:", result.rows.length);
     res.json(result.rows);
   } catch (err) {
-    res.status(500).json({ error: "Failed to fetch public posts" });
+    console.error("Error fetching public posts:", err);
+    res.status(500).json({ error: "Failed to fetch public posts", details: err.message });
   }
 });
 
@@ -272,18 +283,22 @@ app.post("/api/ai/generate", verifyToken, async (req, res) => {
 You are a professional blog editor.
 
 From the content below:
-1. Generate a catchy blog title
-2. Generate exactly 5 SEO tags
-3. Generate improved blog content
+1. Generate a catchy blog title (max 60 characters)
+2. Generate exactly 5 relevant SEO tags (single words or short phrases)
+3. Generate a brief intro paragraph (2-3 sentences)
+4. Generate a structured outline (bullet points)
+5. Generate improved, well-structured blog content with proper paragraphs
 
 Content:
 ${content}
 
-Respond ONLY in valid JSON like this (no markdown, no explanation):
+Respond ONLY with valid JSON (no markdown, no explanation):
 {
-  "title": "string",
-  "tags": ["tag1","tag2","tag3","tag4","tag5"],
-  "content": "string"
+  "title": "Your Generated Title Here",
+  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
+  "intro": "Your intro paragraph here...",
+  "outline": "• Point 1\n• Point 2\n• Point 3",
+  "content": "Your improved blog content here with proper formatting..."
 }
 `;
 
@@ -404,6 +419,6 @@ app.delete("/api/comments/:id", verifyToken, async (req, res) => {
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 /* ======================= SERVER ======================= */
-app.listen(5000, () => {
-  console.log("✅ Backend running at http://localhost:5000");
+app.listen(port, () => {
+  console.log(`✅ Backend running at http://localhost:${port}`);
 });
